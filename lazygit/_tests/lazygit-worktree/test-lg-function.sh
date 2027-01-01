@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+unset LAZYGIT_NEW_DIR_FILE
+
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 function_file="$repo_root/lazygit/_shell/lazygit-worktree.zsh"
 test_root="$(mktemp -d)"

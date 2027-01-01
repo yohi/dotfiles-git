@@ -4,6 +4,7 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/../../.." && pwd)"
 config_file="$repo_root/lazygit/config.yml"
+config_snippet_file="$repo_root/lazygit/examples/lazygit-config-snippet.yml"
 ignore_file="$repo_root/ignore"
 test_root="$(mktemp -d)"
 trap 'rm -rf -- "$test_root"' EXIT
@@ -19,6 +20,7 @@ assert_contains() {
 }
 
 assert_contains "$config_file" '  defaultPath: ".worktrees"'
+assert_contains "$config_snippet_file" '  defaultPath: ".worktrees"'
 assert_contains "$ignore_file" '.worktrees/'
 assert_contains "$ignore_file" '.native-worktrees/'
 assert_contains "$ignore_file" '*.swp'

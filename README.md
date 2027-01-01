@@ -54,7 +54,7 @@ make setup
 > **Note**: `make setup` ターゲットは内部で `make setup-git` を実行します。これにより、必要なシンボリックリンク（`~/.config/lazygit/config.yml`）の作成と初期設定が自動的に行われます。
 
 #### 既存の設定を保持したい場合
-すでに `~/.config/lazygit/config.yml` をカスタマイズしている場合は、`make setup` を実行する代わりに、`lazygit/examples/lazygit-config-snippet.yml` の内容を既存の設定ファイルに追記してください。
+すでに `~/.config/lazygit/config.yml` をカスタマイズしている場合は、`make setup` を実行する代わりに、`lazygit/examples/lazygit-config-snippet.yml` の内容を既存の設定ファイルに追記してください。この例には、新規 Worktree の配置候補を `.worktrees` にする `worktree.defaultPath` の設定も含まれています。
 
 ### 2. スクリプトの PATH 設定
 
