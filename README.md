@@ -60,6 +60,33 @@ make setup
 
 `lazygit/_bin/` のスクリプト（`lg-gemini-commit` 等）は、`dotfiles-zsh` コンポーネントを併用している場合、自動的に `$PATH` に追加されます。
 
+## Git Worktreeの利用
+
+### 配置候補
+
+Worktreeの新規作成時は、Lazygit v0.69.0以上で次の配置候補を使います。v0.69.0未満では `worktree.defaultPath` に対応しないため、設定を利用する前にLazygitを更新してください。セットアップ時の自動更新は行いません。
+
+- 通常の開発Worktree: リポジトリルートの `.worktrees/<branch-name>/`
+- OpenCode Native Worktree: リポジトリルートの `.native-worktrees/<task-name>/`
+
+`worktree.defaultPath` は候補であり、配置を強制しません。既存Linked Worktreeがあれば、その親ディレクトリが先に候補として表示されます。新規作成時は正規リポジトリルート直下の `.worktrees/` を選んでください。`feature/foo` のようなスラッシュを含むブランチでは、候補の親をよく確認し、`.worktrees/feature/foo/feature/foo/` のような二重ネストを避けてください。
+
+既存の規則外Worktreeは移動・削除しません。通常Worktreeの削除は利用者が行い、OpenCode Native管理のWorktree削除は管理状態を考慮して原則OpenCodeに委譲してください。
+
+### 終了後にShellのCWDを切り替える
+
+LazygitのWorktree切り替え先を起動元Shellにも反映するには、関数をShellプロファイルでsourceします。
+
+```bash
+source "$HOME/dotfiles/components/dotfiles-git/lazygit/_shell/lazygit-worktree.zsh"
+```
+
+読み込み後は通常どおり `lg` を実行します。関数の読み込み時に既存の `lg` alias を解除します。Lazygitを通常終了し、移動先が選択されている場合にCWDを切り替えます。移動先がない場合や無効な場合は元のCWDを維持します。関数は起動ごとに専用の一時ファイルを使うため、並行起動でも出力先が混ざりません。
+
+### Git ignore
+
+`make setup-git` は既存の `~/.config/git/ignore` symlinkと `core.excludesfile` 設定を使い、`.worktrees/` と `.native-worktrees/` をglobal ignoreします。
+
 ## 詳細: AI 搭載ツール
 
 Gemini AI を活用した強力な開発補助ツールを提供し、日々の Git 操作を効率化します。
