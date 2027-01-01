@@ -23,7 +23,7 @@ lg() {
         lg_status=$?
     fi
 
-    if [[ -s "$LAZYGIT_NEW_DIR_FILE" ]]; then
+    if [[ "$lg_status" -eq 0 && -s "$LAZYGIT_NEW_DIR_FILE" ]]; then
         if IFS= read -r lg_destination < "$LAZYGIT_NEW_DIR_FILE" || [[ -n "$lg_destination" ]]; then
             if [[ -n "$lg_destination" && -d "$lg_destination" ]]; then
                 cd -- "$lg_destination" || true

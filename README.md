@@ -64,7 +64,7 @@ make setup
 
 ### 配置候補
 
-Worktreeの新規作成時は、Lazygit v0.69.0以上で次の配置候補を使います。v0.69.0未満では `worktree.defaultPath` に対応しないため、設定を利用する前にLazygitを更新してください。セットアップ時の自動更新は行いません。
+Worktreeの新規作成時は、`worktree.defaultPath` で次の配置候補を指定します。Lazygit v0.65.1の公式ソースで設定型と候補計算を確認していますが、最初に対応したバージョンは未確認です。v0.65.1より前のバージョンでの対応状況も未確認のため、利用時はバージョンと設定読み込みを確認してください。セットアップ時の自動更新は行いません。
 
 - 通常の開発Worktree: リポジトリルートの `.worktrees/<branch-name>/`
 - OpenCode Native Worktree: リポジトリルートの `.native-worktrees/<task-name>/`
@@ -81,7 +81,7 @@ LazygitのWorktree切り替え先を起動元Shellにも反映するには、関
 source "$HOME/dotfiles/components/dotfiles-git/lazygit/_shell/lazygit-worktree.zsh"
 ```
 
-読み込み後は通常どおり `lg` を実行します。関数の読み込み時に既存の `lg` alias を解除します。Lazygitを通常終了し、移動先が選択されている場合にCWDを切り替えます。移動先がない場合や無効な場合は元のCWDを維持します。関数は起動ごとに専用の一時ファイルを使うため、並行起動でも出力先が混ざりません。
+読み込み後は通常どおり `lg` を実行します。関数の読み込み時に既存の `lg` alias を解除します。Lazygitが正常終了し、有効な移動先が出力されている場合だけCWDを切り替えます。非0終了、移動先がない場合、移動先が無効な場合は元のCWDを維持し、Lazygitの終了ステータスを返します。関数は起動ごとに専用の一時ファイルを使うため、並行起動でも出力先が混ざりません。
 
 ### Git ignore
 

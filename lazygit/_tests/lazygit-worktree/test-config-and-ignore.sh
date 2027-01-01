@@ -24,6 +24,10 @@ assert_contains "$ignore_file" '.native-worktrees/'
 assert_contains "$ignore_file" '*.swp'
 assert_contains "$config_file" '    command: "lg-gemini-commit"'
 assert_contains "$config_file" '    command: "lg-gemini-pr"'
+if ! grep -Fq -- 'v0.65.1' "$repo_root/README.md"; then
+    printf 'Expected README to document the v0.65.1 source evidence.\n' >&2
+    exit 1
+fi
 
 git -C "$test_root" init -q test-repo
 test_repo="$test_root/test-repo"
@@ -49,36 +53,40 @@ if command -v lazygit >/dev/null 2>&1; then
     version_output="$(lazygit --version)"
     printf '%s\n' "$version_output"
     installed_version="$(sed -n 's/.*build source=[^,]*, version=\([^,]*\),.*/\1/p' <<< "$version_output")"
-    if [[ "$installed_version" =~ ^([0-9]+)\.([0-9]+)\. ]]; then
+    if [[ "$installed_version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
         major_version="${BASH_REMATCH[1]}"
         minor_version="${BASH_REMATCH[2]}"
-        if (( major_version > 0 || minor_version >= 69 )); then
+        patch_version="${BASH_REMATCH[3]}"
+        if (( major_version > 0 || minor_version > 65 || (minor_version == 65 && patch_version >= 1) )); then
             if command -v script >/dev/null 2>&1 \
                 && script --version >/dev/null 2>&1 \
                 && command -v timeout >/dev/null 2>&1; then
                 mkdir -p "$test_root/home" "$test_root/xdg"
+                # shellcheck disable=SC2016 # The child shell expands LG_TEST_REPO.
+                startup_command='cd "$LG_TEST_REPO" && lazygit'
                 set +e
                 HOME="$test_root/home" \
                     XDG_CONFIG_HOME="$test_root/xdg" \
                     LG_CONFIG_FILE="$config_file" \
-                    timeout 5s script -q -c lazygit /dev/null > "$test_root/lazygit-startup.log" 2>&1
+                    LG_TEST_REPO="$test_repo" \
+                    timeout 5s script -q -c "$startup_command" /dev/null > "$test_root/lazygit-startup.log" 2>&1
                 startup_status=$?
                 set -e
                 if [[ "$startup_status" -ne 124 ]]; then
                     cat "$test_root/lazygit-startup.log" >&2
-                    printf 'Lazygit config did not remain open in the isolated TTY (status %s).\n' "$startup_status" >&2
+                    printf 'Isolated Lazygit startup probe exited before timeout (status %s); config acceptance is unverified.\n' "$startup_status" >&2
                     exit 1
                 fi
-                printf 'Lazygit v0.69.0+ loaded config.yml in an isolated TTY.\n'
+                printf 'Lazygit startup stayed active in the synthetic repo; config acceptance is UNVERIFIED (timeout only).\n'
             else
-                printf 'PTY validation skipped: script and timeout are required.\n'
+                printf 'NOT_RUN: isolated PTY startup probe requires script and timeout.\n'
             fi
         else
-            printf 'Installed Lazygit %s is below v0.69.0; update Lazygit before relying on worktree.defaultPath.\n' "$installed_version"
+            printf 'NOT_RUN: installed Lazygit %s is below v0.65.1, the oldest version verified here to expose worktree.defaultPath.\n' "$installed_version"
         fi
-    else
-        printf 'Could not parse installed Lazygit version; config runtime validation skipped.\n'
-    fi
+        else
+            printf 'NOT_RUN: could not parse installed Lazygit version; config runtime validation skipped.\n'
+        fi
 else
-    printf 'Lazygit is not installed; install v0.69.0+ before relying on worktree.defaultPath.\n'
+    printf 'NOT_RUN: Lazygit is not installed; v0.65.1 is the oldest version verified here to expose worktree.defaultPath.\n'
 fi

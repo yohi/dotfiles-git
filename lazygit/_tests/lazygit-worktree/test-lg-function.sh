@@ -119,15 +119,22 @@ fi
 export LG_TEST_MODE=write
 LG_TEST_DEST="$normal_dest"
 LG_TEST_EXIT_CODE=17
+cd -- "$test_parent"
 set +e
 lg
 command_status=$?
 set -e
-if [[ "$command_status" -ne 17 || "$PWD" != "$normal_dest" ]]; then
-    printf 'Expected destination change and original status 17; got status %s and CWD %s\n' "$command_status" "$PWD" >&2
+if [[ "$command_status" -ne 17 || "$PWD" != "$test_parent" ]]; then
+    printf 'Expected CWD to remain unchanged and original status 17; got status %s and CWD %s\n' "$command_status" "$PWD" >&2
+    exit 1
+fi
+nonzero_temp_file="$(tail -n 1 "$record_file")"
+if [[ -e "$nonzero_temp_file" ]]; then
+    printf 'Expected the Lazygit directory file to be removed after nonzero exit: %s\n' "$nonzero_temp_file" >&2
     exit 1
 fi
 
+LG_TEST_EXIT_CODE=0
 concurrent_one="$test_root/concurrent one"
 concurrent_two="$test_root/concurrent two"
 mkdir -p "$concurrent_one" "$concurrent_two"
